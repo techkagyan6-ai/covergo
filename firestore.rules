@@ -1,0 +1,118 @@
+/**
+ * Core Philosophy:
+ * This ruleset implements a strict Role-Based Access Control (RBAC) model.
+ * A dedicated collection, `/roles_admin`, defines which users are administrators.
+ * Only authenticated administrators have any read or write access to the product
+ * catalog (`/products` and `/variants`). All other users, including anonymous
+ * or standard authenticated users, are denied access to these collections.
+ *
+ * Data Structure:
+ * - /products/{productId}: Stores core product information. Only accessible by admins.
+ * - /variants/{variantId}: Stores product variants. Only accessible by admins.
+ * - /roles_admin/{userId}: A list of admin user IDs. The existence of a
+ *   document here grants a user admin privileges across the application.
+ *
+ * Key Security Decisions:
+ * - Admin-Only Catalog Management: The entire product catalog is locked down.
+ *   This prevents any unauthorized user from viewing, listing, or modifying
+ *   product data.
+ * - Server-Side Role Management: The `/roles_admin` collection is made completely
+ *   immutable from the client side. Roles must be granted or revoked using the
+ *   Firebase Admin SDK in a trusted server environment to prevent users from
+ *   granting themselves admin privileges.
+ * - Public Access Not Supported: This ruleset assumes product data is not for
+ *   public consumption and requires admin credentials for access.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the user has an admin role.
+     * This is determined by the existence of a document in the /roles_admin
+     * collection with the user's UID as the document ID.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    // ------------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description
+     *   Manages Product documents. Only administrators can create, read,
+     *   update, or delete products.
+     * @path
+     *   /products/{productId}
+     * @allow
+     *   (create) An admin user creates a new product document.
+     * @deny
+     *   (get) A non-admin authenticated user attempts to read a product.
+     * @principle
+     *   Enforces a global role (Admin) for all access to the collection.
+     */
+    match /products/{productId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description
+     *   Manages Variant documents. As with products, only administrators
+     *   can perform any operations on variants.
+     * @path
+     *   /variants/{variantId}
+     * @allow
+     *   (update) An admin user updates the stock quantity of an existing variant.
+     * @deny
+     *   (list) An anonymous user attempts to list all variants.
+     * @principle
+     *   Enforces a global role (Admin) for all access to the collection.
+     */
+    match /variants/{variantId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description
+     *   Defines user roles. The existence of a document grants admin
+     *   privileges. This collection is locked down from all client-side
+     *   writes to prevent privilege escalation.
+     * @path
+     *   /roles_admin/{userId}
+     * @allow
+     *   (internal) The isAdmin() function can read this path.
+     * @deny
+     *   (create) A user attempts to add themselves to the admin list.
+     * @principle
+     *   Secures role-granting functionality by making it server-side only.
+     */
+    match /roles_admin/{userId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
