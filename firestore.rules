@@ -2,26 +2,29 @@
  * Core Philosophy:
  * This ruleset implements a strict Role-Based Access Control (RBAC) model.
  * A dedicated collection, `/roles_admin`, defines which users are administrators.
- * Only authenticated administrators have any read or write access to the product
- * catalog (`/products` and `/variants`). All other users, including anonymous
- * or standard authenticated users, are denied access to these collections.
+ * Only authenticated administrators have write access to the product
+ * catalog (`/products` and `/variants`). Product data is publicly readable by any
+ * authenticated user (including anonymous users).
  *
  * Data Structure:
- * - /products/{productId}: Stores core product information. Only accessible by admins.
- * - /variants/{variantId}: Stores product variants. Only accessible by admins.
+ * - /products/{productId}: Stores core product information. Publicly readable.
+ * - /variants/{variantId}: Stores product variants. Publicly readable.
  * - /roles_admin/{userId}: A list of admin user IDs. The existence of a
  *   document here grants a user admin privileges across the application.
  *
  * Key Security Decisions:
- * - Admin-Only Catalog Management: The entire product catalog is locked down.
- *   This prevents any unauthorized user from viewing, listing, or modifying
- *   product data.
+ * - Public Product Visibility: The product catalog is readable by any authenticated
+ *   user to allow for browsing the store. Anonymous authentication is enabled
+ *   to ensure all visitors have a UID for rule evaluation.
+ * - Admin-Only Catalog Management: Write access to the product catalog is
+ *   strictly limited to users with an admin role.
+ * - Secure Role Checking: Users can check for their OWN admin status by reading
+ *   `/roles_admin/{request.auth.uid}`, but they cannot list all admins.
  * - Server-Side Role Management: The `/roles_admin` collection is made completely
  *   immutable from the client side. Roles must be granted or revoked using the
+
  *   Firebase Admin SDK in a trusted server environment to prevent users from
  *   granting themselves admin privileges.
- * - Public Access Not Supported: This ruleset assumes product data is not for
- *   public consumption and requires admin credentials for access.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -53,16 +56,18 @@ service cloud.firestore {
 
     /**
      * @description
-     *   Manages Product documents. Only administrators can create, read,
-     *   update, or delete products.
+     *   Manages Product documents. Products are publically readable but only
+     *   administrators can create, update, or delete them.
      * @path
      *   /products/{productId}
      * @allow
+     *   (get, list) Any authenticated user (including anonymous) can view products.
      *   (create) An admin user creates a new product document.
      * @deny
-     *   (get) A non-admin authenticated user attempts to read a product.
+     *   (update) A non-admin user attempts to change a product price.
      * @principle
-     *   Enforces a global role (Admin) for all access to the collection.
+     *   Enforces public read access for browsing, but write access is restricted
+     *   to a global role (Admin).
      */
     match /products/{productId} {
       allow get: if isSignedIn();
@@ -74,20 +79,21 @@ service cloud.firestore {
 
     /**
      * @description
-     *   Manages Variant documents. As with products, only administrators
-     *   can perform any operations on variants.
+     *   Manages Variant documents. As with products, variants are publically
+     *   readable but only administrators can perform any write operations.
      * @path
      *   /variants/{variantId}
      * @allow
-     *   (update) An admin user updates the stock quantity of an existing variant.
+     *   (list) An authenticated user lists variants for a product.
      * @deny
-     *   (list) An anonymous user attempts to list all variants.
+     *   (create) A non-admin user attempts to add a new variant.
      * @principle
-     *   Enforces a global role (Admin) for all access to the collection.
+     *   Enforces public read access for browsing, but write access is restricted
+     *   to a global role (Admin).
      */
     match /variants/{variantId} {
-      allow get: if isAdmin();
-      allow list: if isAdmin();
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
       allow create: if isAdmin();
       allow update: if isAdmin() && resource != null;
       allow delete: if isAdmin() && resource != null;
@@ -97,18 +103,22 @@ service cloud.firestore {
      * @description
      *   Defines user roles. The existence of a document grants admin
      *   privileges. This collection is locked down from all client-side
-     *   writes to prevent privilege escalation.
+     *   writes to prevent privilege escalation. Users can only check their
+     *   own admin status.
      * @path
      *   /roles_admin/{userId}
      * @allow
-     *   (internal) The isAdmin() function can read this path.
+     *   (get) A user checks their own admin role document.
      * @deny
+     *   (get) A user tries to read another user's admin role document.
+     *   (list) Any user tries to list all admins.
      *   (create) A user attempts to add themselves to the admin list.
      * @principle
-     *   Secures role-granting functionality by making it server-side only.
+     *   Secures role-granting functionality by making it server-side only, while
+     *   allowing individual users to verify their own permissions.
      */
     match /roles_admin/{userId} {
-      allow get: if false;
+      allow get: if isSignedIn() && request.auth.uid == userId;
       allow list: if false;
       allow create: if false;
       allow update: if false;
