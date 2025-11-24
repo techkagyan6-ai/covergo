@@ -50,7 +50,7 @@ type ProductFormData = z.infer<typeof productFormSchema>;
 export default function ProductEditPage({ params }: { params: { id: string } }) {
   const firestore = useFirestore();
   const router = useRouter();
-  const id = params.id;
+  const { id } = params;
   const isNewProduct = id === "new";
   
   const productRef = useMemoFirebase(() => isNewProduct ? null : doc(firestore, 'products', id), [isNewProduct, firestore, id]);
