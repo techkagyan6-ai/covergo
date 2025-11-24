@@ -41,7 +41,7 @@ const productFormSchema = z.object({
   description: z.string().optional(),
   basePrice: z.coerce.number().min(0, "Base price must be non-negative."),
   details: z.string().optional(),
-  variants: z.array(variantSchema).min(1, "At least one product variant is required."),
+  variants: z.array(variantSchema).optional(),
   images: z.array(z.string()).optional(),
 });
 
@@ -95,7 +95,7 @@ export default function ProductEditPage() {
     router.push("/admin/products");
   };
 
-  if (isLoadingProduct) {
+  if (isLoadingProduct && !isNewProduct) {
       return <div>Loading...</div>
   }
 

@@ -33,10 +33,10 @@ export type Product = {
   description: string;
   images: string[];
   basePrice: number;
-  tags: string[];
-  reviews: Review[];
-  details: string;
-  variants: ProductVariant[];
+  tags?: string[];
+  reviews?: Review[];
+  details?: string;
+  variants?: ProductVariant[];
 };
 
 export type CartItem = {

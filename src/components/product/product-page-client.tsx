@@ -15,21 +15,27 @@ import ReviewSummary from "./review-summary";
 import { cn } from "@/lib/utils";
 
 export default function ProductPageClient({ product }: { product: Product }) {
-  const [selectedVariant, setSelectedVariant] = useState(product.variants[0].type);
-  const [selectedBrand, setSelectedBrand] = useState<string | undefined>(product.variants[0].brands[0].name);
-  const [selectedSeries, setSelectedSeries] = useState<string | undefined>(product.variants[0].brands[0].series[0].name);
-  const [selectedModel, setSelectedModel] = useState<string | undefined>(product.variants[0].brands[0].series[0].models[0].name);
+  const [selectedVariant, setSelectedVariant] = useState(product.variants?.[0]?.type);
+  const [selectedBrand, setSelectedBrand] = useState<string | undefined>(product.variants?.[0]?.brands[0].name);
+  const [selectedSeries, setSelectedSeries] = useState<string | undefined>(product.variants?.[0]?.brands[0].series[0].name);
+  const [selectedModel, setSelectedModel] = useState<string | undefined>(product.variants?.[0]?.brands[0].series[0].models[0].name);
   const [purchaseOption, setPurchaseOption] = useState(1);
   const [currentPrice, setCurrentPrice] = useState(product.basePrice);
 
   const { addToCart } = useCart();
   
-  const variantOptions = product.variants.map(v => v.type);
-  const brandOptions = product.variants.find(v => v.type === selectedVariant)?.brands || [];
-  const seriesOptions = brandOptions.find(b => b.name === selectedBrand)?.series || [];
-  const modelOptions = seriesOptions.find(s => s.name === selectedSeries)?.models || [];
+  const hasVariants = product.variants && product.variants.length > 0;
+  
+  const variantOptions = hasVariants ? product.variants.map(v => v.type) : [];
+  const brandOptions = hasVariants ? product.variants.find(v => v.type === selectedVariant)?.brands || [] : [];
+  const seriesOptions = hasVariants ? brandOptions.find(b => b.name === selectedBrand)?.series || [] : [];
+  const modelOptions = hasVariants ? seriesOptions.find(s => s.name === selectedSeries)?.models || [] : [];
 
   useEffect(() => {
+    if (!hasVariants) {
+        setCurrentPrice(product.basePrice);
+        return;
+    }
     const variantData = product.variants.find(v => v.type === selectedVariant);
     const brandData = variantData?.brands.find(b => b.name === selectedBrand);
     const seriesData = brandData?.series.find(s => s.name === selectedSeries);
@@ -38,44 +44,46 @@ export default function ProductPageClient({ product }: { product: Product }) {
     if(modelData) {
       setCurrentPrice(product.basePrice + modelData.priceModifier);
     }
-  }, [selectedVariant, selectedBrand, selectedSeries, selectedModel, product.basePrice]);
+  }, [selectedVariant, selectedBrand, selectedSeries, selectedModel, product.basePrice, product.variants, hasVariants]);
   
   useEffect(() => {
+      if (!hasVariants) return;
       const currentVariant = product.variants.find(v => v.type === selectedVariant);
       if (currentVariant && !currentVariant.brands.find(b => b.name === selectedBrand)) {
           setSelectedBrand(currentVariant.brands[0]?.name);
       }
-  }, [selectedVariant, selectedBrand, product.variants]);
+  }, [selectedVariant, selectedBrand, product.variants, hasVariants]);
 
   useEffect(() => {
+      if (!hasVariants) return;
       const currentBrand = product.variants.find(v => v.type === selectedVariant)?.brands.find(b => b.name === selectedBrand);
       if (currentBrand && !currentBrand.series.find(s => s.name === selectedSeries)) {
           setSelectedSeries(currentBrand.series[0]?.name);
       }
-  }, [selectedBrand, selectedSeries, selectedVariant, product.variants]);
+  }, [selectedBrand, selectedSeries, selectedVariant, product.variants, hasVariants]);
   
   useEffect(() => {
+      if (!hasVariants) return;
       const currentSeries = product.variants.find(v => v.type === selectedVariant)?.brands.find(b => b.name === selectedBrand)?.series.find(s => s.name === selectedSeries);
       if (currentSeries && !currentSeries.models.find(m => m.name === selectedModel)) {
           setSelectedModel(currentSeries.models[0]?.name);
       }
-  }, [selectedSeries, selectedModel, selectedBrand, selectedVariant, product.variants]);
+  }, [selectedSeries, selectedModel, selectedBrand, selectedVariant, product.variants, hasVariants]);
 
 
   const handleAddToCart = () => {
-    if (selectedModel) {
-        addToCart({
-            productId: product.id,
-            name: product.name,
-            image: product.images[0],
-            variant: selectedVariant,
-            model: selectedModel,
-            price: currentPrice
-        }, purchaseOption);
-    }
+    const itemToAdd = {
+        productId: product.id,
+        name: product.name,
+        image: product.images?.[0] || 'default-case',
+        variant: selectedVariant || 'Standard',
+        model: selectedModel || 'One Size',
+        price: currentPrice
+    };
+    addToCart(itemToAdd, purchaseOption);
   };
 
-  const averageRating = product.reviews.length > 0
+  const averageRating = product.reviews && product.reviews.length > 0
     ? product.reviews.reduce((acc, review) => acc + review.rating, 0) / product.reviews.length
     : 0;
 
@@ -97,14 +105,18 @@ export default function ProductPageClient({ product }: { product: Product }) {
   return (
     <div className="container py-8 md:py-12">
       <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
-        <ProductImageSlider imageIds={product.images} />
+        <ProductImageSlider imageIds={product.images || []} />
 
         <div className="flex flex-col gap-6">
           <h1 className="font-headline text-3xl md:text-4xl font-bold">{product.name}</h1>
-          <div className="flex items-center gap-2">
-            <StarRating rating={averageRating} />
-            <span className="text-sm text-muted-foreground">({product.reviews.length} reviews)</span>
-          </div>
+          
+          {product.reviews && product.reviews.length > 0 && (
+            <div className="flex items-center gap-2">
+                <StarRating rating={averageRating} />
+                <span className="text-sm text-muted-foreground">({product.reviews.length} reviews)</span>
+            </div>
+          )}
+          
           <p className="text-gray-500 dark:text-gray-400">{product.description}</p>
           
           {/* Purchase Options */}
@@ -130,37 +142,41 @@ export default function ProductPageClient({ product }: { product: Product }) {
                 <p className="font-bold flex items-center gap-2"><Tag className="h-5 w-5 text-primary" /> Extra 10% OFF on UPI Payment</p>
           </div>
           
-          {/* Variant Selection */}
-          <div className="space-y-4">
-              <h3 className="font-semibold font-headline">Type</h3>
-              <RadioGroup value={selectedVariant} onValueChange={setSelectedVariant} className="flex gap-4">
-                {variantOptions.map(v => (
-                    <Label key={v} htmlFor={v} className={cn("flex-1 text-center rounded-md border p-3 cursor-pointer transition-all", selectedVariant === v && "border-primary ring-2 ring-primary")}>
-                        <RadioGroupItem value={v} id={v} className="sr-only" />
-                        {v}
-                    </Label>
-                ))}
-              </RadioGroup>
-          </div>
-          
-          {/* Model Selection */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Select value={selectedBrand} onValueChange={setSelectedBrand}>
-                <SelectTrigger><SelectValue placeholder="Brand" /></SelectTrigger>
-                <SelectContent>{brandOptions.map(b => <SelectItem key={b.name} value={b.name}>{b.name}</SelectItem>)}</SelectContent>
-            </Select>
-            <Select value={selectedSeries} onValueChange={setSelectedSeries}>
-                <SelectTrigger><SelectValue placeholder="Series" /></SelectTrigger>
-                <SelectContent>{seriesOptions.map(s => <SelectItem key={s.name} value={s.name}>{s.name}</SelectItem>)}</SelectContent>
-            </Select>
-            <Select value={selectedModel} onValueChange={setSelectedModel}>
-                <SelectTrigger><SelectValue placeholder="Model" /></SelectTrigger>
-                <SelectContent>{modelOptions.map(m => <SelectItem key={m.name} value={m.name}>{m.name}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
+          {hasVariants && (
+            <>
+                {/* Variant Selection */}
+                <div className="space-y-4">
+                    <h3 className="font-semibold font-headline">Type</h3>
+                    <RadioGroup value={selectedVariant} onValueChange={setSelectedVariant} className="flex gap-4">
+                        {variantOptions.map(v => (
+                            <Label key={v} htmlFor={v} className={cn("flex-1 text-center rounded-md border p-3 cursor-pointer transition-all", selectedVariant === v && "border-primary ring-2 ring-primary")}>
+                                <RadioGroupItem value={v} id={v} className="sr-only" />
+                                {v}
+                            </Label>
+                        ))}
+                    </RadioGroup>
+                </div>
+                
+                {/* Model Selection */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <Select value={selectedBrand} onValueChange={setSelectedBrand}>
+                        <SelectTrigger><SelectValue placeholder="Brand" /></SelectTrigger>
+                        <SelectContent>{brandOptions.map(b => <SelectItem key={b.name} value={b.name}>{b.name}</SelectItem>)}</SelectContent>
+                    </Select>
+                    <Select value={selectedSeries} onValueChange={setSelectedSeries}>
+                        <SelectTrigger><SelectValue placeholder="Series" /></SelectTrigger>
+                        <SelectContent>{seriesOptions.map(s => <SelectItem key={s.name} value={s.name}>{s.name}</SelectItem>)}</SelectContent>
+                    </Select>
+                    <Select value={selectedModel} onValueChange={setSelectedModel}>
+                        <SelectTrigger><SelectValue placeholder="Model" /></SelectTrigger>
+                        <SelectContent>{modelOptions.map(m => <SelectItem key={m.name} value={m.name}>{m.name}</SelectItem>)}</SelectContent>
+                    </Select>
+                </div>
+            </>
+          )}
           
           <div className="sticky bottom-0 py-4 bg-background/90 backdrop-blur-sm md:static md:p-0">
-             <Button size="lg" className="w-full text-lg" onClick={handleAddToCart}>
+             <Button size="lg" className="w-full text-lg" onClick={handleAddToCart} disabled={hasVariants && !selectedModel}>
                 Add to Cart - ${getPriceForOption(purchaseOption).toFixed(2)}
             </Button>
           </div>
@@ -172,31 +188,35 @@ export default function ProductPageClient({ product }: { product: Product }) {
           </div>
           
           <Accordion type="single" collapsible defaultValue="item-1" className="w-full">
-            <AccordionItem value="item-1">
-              <AccordionTrigger className="font-headline text-lg">Why You’ll Love It</AccordionTrigger>
-              <AccordionContent>
-                <div className="prose dark:prose-invert" dangerouslySetInnerHTML={{ __html: product.details }} />
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="item-2">
-              <AccordionTrigger className="font-headline text-lg">Reviews</AccordionTrigger>
-              <AccordionContent>
-                <div className="space-y-6">
-                    <ReviewSummary reviews={product.reviews} />
-                    {product.reviews.map(review => (
-                        <div key={review.id} className="border-b pb-4">
-                            <div className="flex items-center justify-between mb-2">
-                                <h4 className="font-semibold font-headline">{review.author}</h4>
-                                <StarRating rating={review.rating} />
+            {product.details && (
+                <AccordionItem value="item-1">
+                <AccordionTrigger className="font-headline text-lg">Why You’ll Love It</AccordionTrigger>
+                <AccordionContent>
+                    <div className="prose dark:prose-invert" dangerouslySetInnerHTML={{ __html: product.details }} />
+                </AccordionContent>
+                </AccordionItem>
+            )}
+            {product.reviews && product.reviews.length > 0 && (
+                <AccordionItem value="item-2">
+                <AccordionTrigger className="font-headline text-lg">Reviews</AccordionTrigger>
+                <AccordionContent>
+                    <div className="space-y-6">
+                        <ReviewSummary reviews={product.reviews} />
+                        {product.reviews.map(review => (
+                            <div key={review.id} className="border-b pb-4">
+                                <div className="flex items-center justify-between mb-2">
+                                    <h4 className="font-semibold font-headline">{review.author}</h4>
+                                    <StarRating rating={review.rating} />
+                                </div>
+                                <h5 className="font-semibold mb-1">{review.title}</h5>
+                                <p className="text-sm text-muted-foreground">{review.text}</p>
+                                <p className="text-xs text-muted-foreground mt-2">{review.date}</p>
                             </div>
-                            <h5 className="font-semibold mb-1">{review.title}</h5>
-                            <p className="text-sm text-muted-foreground">{review.text}</p>
-                            <p className="text-xs text-muted-foreground mt-2">{review.date}</p>
-                        </div>
-                    ))}
-                </div>
-              </AccordionContent>
-            </AccordionItem>
+                        ))}
+                    </div>
+                </AccordionContent>
+                </AccordionItem>
+            )}
           </Accordion>
         </div>
       </div>

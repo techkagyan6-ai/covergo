@@ -28,9 +28,10 @@ export default function ProductCard({ product }: ProductCardProps) {
   }
 
   const image = PlaceHolderImages.find(p => p.id === (product.images?.[0] || 'case-front'));
-  const averageRating = product.reviews?.length > 0
+  const averageRating = product.reviews && product.reviews?.length > 0
     ? product.reviews.reduce((acc, review) => acc + review.rating, 0) / product.reviews.length
     : 0;
+  const reviewCount = product.reviews?.length || 0;
 
   return (
     <Card className="overflow-hidden transition-shadow duration-300 hover:shadow-xl">
@@ -49,10 +50,12 @@ export default function ProductCard({ product }: ProductCardProps) {
           </div>
           <div className="p-4 space-y-2">
             <h3 className="font-headline font-semibold text-lg truncate">{product.name}</h3>
-            <div className="flex items-center gap-2">
-                <StarRating rating={averageRating} />
-                <span className="text-xs text-muted-foreground">({product.reviews?.length || 0})</span>
-            </div>
+            {reviewCount > 0 && (
+                <div className="flex items-center gap-2">
+                    <StarRating rating={averageRating} />
+                    <span className="text-xs text-muted-foreground">({reviewCount})</span>
+                </div>
+            )}
             <p className="font-semibold text-primary">${product.basePrice.toFixed(2)}</p>
           </div>
         </CardContent>

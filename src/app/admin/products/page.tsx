@@ -23,10 +23,17 @@ function ProductRow({ product }: { product: Product & { id: string } }) {
         }
     };
 
+    const getBrands = () => {
+        if (!product.variants) return 'N/A';
+        const brands = new Set<string>();
+        product.variants.forEach(v => v.brands.forEach(b => brands.add(b.name)));
+        return Array.from(brands).join(', ');
+    }
+
     return (
         <TableRow>
             <TableCell className="font-medium">{product.name}</TableCell>
-            <TableCell>{product.variants.find(v => v.type === 'MagSafe')?.brands.map(b => b.name).join(', ')}</TableCell>
+            <TableCell>{getBrands()}</TableCell>
             <TableCell>${product.basePrice.toFixed(2)}</TableCell>
             <TableCell className="text-right">
                 <div className="flex justify-end gap-2">
