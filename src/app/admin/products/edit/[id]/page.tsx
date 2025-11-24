@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { PlusCircle, Trash2 } from "lucide-react";
 import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc, serverTimestamp } from "firebase/firestore";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import type { Product } from "@/lib/types";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
@@ -47,10 +47,11 @@ const productFormSchema = z.object({
 
 type ProductFormData = z.infer<typeof productFormSchema>;
 
-export default function ProductEditPage({ params }: { params: { id: string } }) {
+export default function ProductEditPage() {
   const firestore = useFirestore();
   const router = useRouter();
-  const { id } = params;
+  const params = useParams();
+  const id = params.id as string;
   const isNewProduct = id === "new";
   
   const productRef = useMemoFirebase(() => isNewProduct ? null : doc(firestore, 'products', id), [isNewProduct, firestore, id]);
