@@ -10,7 +10,8 @@ import type { Product } from '@/lib/types';
 
 export default function ProductPage({ params }: { params: { id: string } }) {
   const firestore = useFirestore();
-  const productRef = useMemoFirebase(() => doc(firestore, 'products', params.id), [firestore, params.id]);
+  const id = params.id;
+  const productRef = useMemoFirebase(() => doc(firestore, 'products', id), [firestore, id]);
   const { data: product, isLoading } = useDoc<Product>(productRef);
 
   if (isLoading) {

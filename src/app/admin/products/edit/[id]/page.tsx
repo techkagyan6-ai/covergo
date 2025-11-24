@@ -50,9 +50,10 @@ type ProductFormData = z.infer<typeof productFormSchema>;
 export default function ProductEditPage({ params }: { params: { id: string } }) {
   const firestore = useFirestore();
   const router = useRouter();
-  const isNewProduct = params.id === "new";
+  const id = params.id;
+  const isNewProduct = id === "new";
   
-  const productRef = useMemoFirebase(() => isNewProduct ? null : doc(firestore, 'products', params.id), [isNewProduct, firestore, params.id]);
+  const productRef = useMemoFirebase(() => isNewProduct ? null : doc(firestore, 'products', id), [isNewProduct, firestore, id]);
   const { data: product, isLoading: isLoadingProduct } = useDoc<Product>(productRef);
 
   const form = useForm<ProductFormData>({
@@ -76,7 +77,7 @@ export default function ProductEditPage({ params }: { params: { id: string } }) 
   }, [product, form]);
 
   const onSubmit = (data: ProductFormData) => {
-    const docId = isNewProduct ? doc(firestore, 'products', 'new-id').id : params.id;
+    const docId = isNewProduct ? doc(firestore, 'products', 'new-id').id : id;
     const docRef = doc(firestore, 'products', docId);
 
     const dataWithTimestamp = {
