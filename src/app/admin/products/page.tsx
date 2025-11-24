@@ -1,16 +1,17 @@
 "use client";
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Link from "next/link";
-import { Edit, PlusCircle, Trash2 } from "lucide-react";
+import { Edit, PlusCircle, Trash2, Upload } from "lucide-react";
 import type { Product } from '@/lib/types';
 import { deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { doc } from 'firebase/firestore';
+import { BulkUploadDialog } from './bulk-upload-dialog';
 
 function ProductRow({ product }: { product: Product & { id: string } }) {
     const firestore = useFirestore();
@@ -45,6 +46,7 @@ function ProductRow({ product }: { product: Product & { id: string } }) {
 
 export default function AdminProductsPage() {
     const firestore = useFirestore();
+    const [isBulkUploadOpen, setIsBulkUploadOpen] = useState(false);
     const productsQuery = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
     const { data: products, isLoading } = useCollection<Product>(productsQuery);
 
@@ -52,11 +54,16 @@ export default function AdminProductsPage() {
         <div>
             <div className="flex justify-between items-center mb-6">
                 <h1 className="text-2xl font-bold font-headline">Manage Products</h1>
-                <Button asChild>
-                    <Link href="/admin/products/edit/new">
-                        <PlusCircle className="mr-2 h-4 w-4" /> Add Product
-                    </Link>
-                </Button>
+                <div className="flex gap-2">
+                    <Button variant="outline" onClick={() => setIsBulkUploadOpen(true)}>
+                        <Upload className="mr-2 h-4 w-4" /> Bulk Upload
+                    </Button>
+                    <Button asChild>
+                        <Link href="/admin/products/edit/new">
+                            <PlusCircle className="mr-2 h-4 w-4" /> Add Product
+                        </Link>
+                    </Button>
+                </div>
             </div>
             <Card>
                 <CardHeader>
@@ -93,6 +100,7 @@ export default function AdminProductsPage() {
                     </Table>
                 </CardContent>
             </Card>
+             <BulkUploadDialog isOpen={isBulkUploadOpen} onClose={() => setIsBulkUploadOpen(false)} />
         </div>
     );
 }
