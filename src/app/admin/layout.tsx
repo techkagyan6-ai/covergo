@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import React from "react"
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 
 const navItems = [
     { href: "/admin/dashboard", icon: Home, label: "Dashboard" },
@@ -74,6 +74,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="flex flex-col">
+                <SheetTitle className="sr-only">Admin Menu</SheetTitle>
                 {navLinks}
             </SheetContent>
           </Sheet>
