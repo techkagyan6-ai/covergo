@@ -174,7 +174,9 @@ export default function ProductPageClient({ product }: { product: Product }) {
           <Accordion type="single" collapsible defaultValue="item-1" className="w-full">
             <AccordionItem value="item-1">
               <AccordionTrigger className="font-headline text-lg">Why You’ll Love It</AccordionTrigger>
-              <AccordionContent className="prose dark:prose-invert" dangerouslySetInnerHTML={{ __html: product.details }} />
+              <AccordionContent>
+                <div className="prose dark:prose-invert" dangerouslySetInnerHTML={{ __html: product.details }} />
+              </AccordionContent>
             </AccordionItem>
             <AccordionItem value="item-2">
               <AccordionTrigger className="font-headline text-lg">Reviews</AccordionTrigger>
