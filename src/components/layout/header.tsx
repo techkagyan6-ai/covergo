@@ -22,6 +22,7 @@ const mainNav = [
 function UserNav() {
     const { user, isUserLoading } = useUser();
     const auth = useAuth();
+    const adminEmail = "techkagyan6@gmail.com";
 
     if (isUserLoading) {
         return <div className="h-8 w-8 rounded-full bg-muted animate-pulse" />
@@ -55,7 +56,11 @@ function UserNav() {
             <DropdownMenuContent align="end">
                 <DropdownMenuLabel>{user.displayName || user.email}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild><Link href="/admin/dashboard">Dashboard</Link></DropdownMenuItem>
+                {user.email === adminEmail && (
+                    <DropdownMenuItem asChild>
+                        <Link href="/admin/dashboard">Dashboard</Link>
+                    </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onClick={handleLogout}>Logout</DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
