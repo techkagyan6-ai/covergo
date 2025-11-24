@@ -9,11 +9,54 @@ import { useCart } from "@/context/cart-context";
 import { Icons } from "@/components/icons";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useAuth, useUser } from "@/firebase";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
+import { signOut } from "firebase/auth";
 
 const mainNav = [
     { title: "Home", href: "/" },
     { title: "All Products", href: "/products" },
 ];
+
+function UserNav() {
+    const { user, isUserLoading } = useUser();
+    const auth = useAuth();
+
+    if (isUserLoading) {
+        return <div className="h-8 w-8 rounded-full bg-muted animate-pulse" />
+    }
+
+    if (!user || user.isAnonymous) {
+        return (
+            <Button asChild variant="outline">
+                <Link href="/login">Login</Link>
+            </Button>
+        );
+    }
+    
+    const handleLogout = async () => {
+        await signOut(auth);
+    }
+
+    return (
+         <DropdownMenu>
+            <DropdownMenuTrigger>
+                <Avatar>
+                    {user.photoURL && <AvatarImage src={user.photoURL} alt={user.displayName || "User"} />}
+                    <AvatarFallback>{user.displayName?.charAt(0) || user.email?.charAt(0) || 'U'}</AvatarFallback>
+                </Avatar>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuLabel>{user.displayName || user.email}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild><Link href="/admin/dashboard">Dashboard</Link></DropdownMenuItem>
+                <DropdownMenuItem onClick={handleLogout}>Logout</DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+}
+
 
 export default function Header() {
   const { itemCount } = useCart();
@@ -72,6 +115,7 @@ export default function Header() {
               <span className="sr-only">Cart</span>
             </Link>
           </Button>
+          <UserNav />
         </div>
       </div>
     </header>
