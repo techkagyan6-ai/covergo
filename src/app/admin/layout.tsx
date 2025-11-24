@@ -15,8 +15,7 @@ import {
 } from "@/components/ui/card"
 import React, { ReactNode } from "react"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { useDoc, useFirestore, useMemoFirebase, useUser } from "@/firebase"
-import { doc } from "firebase/firestore"
+import { useUser } from "@/firebase"
 
 const navItems = [
     { href: "/admin/dashboard", icon: Home, label: "Dashboard" },
