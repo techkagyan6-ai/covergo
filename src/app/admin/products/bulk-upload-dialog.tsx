@@ -38,7 +38,7 @@ const exampleJson = `[
 ]`;
 
 const exampleCsv = `id,name,description,basePrice,images,details
-unique-product-id-2,"My CSV Product","Another great item.",29.99,"case-front,case-magsafe","<p>Details from CSV.</p>"`;
+unique-product-id-2,"My CSV Product","Another great item, now with commas!",29.99,"case-front,case-magsafe","<p>Details from CSV.</p>"`;
 
 // Simple CSV to JSON converter
 function csvToJson(csv: string): Partial<Product>[] {
@@ -52,16 +52,17 @@ function csvToJson(csv: string): Partial<Product>[] {
     if (!lines[i]) continue;
     
     const obj: any = {};
-    const currentline = lines[i].match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || [];
+    // Use a regex that handles quoted strings to allow commas inside fields
+    const currentline = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || [];
 
     for (let j = 0; j < headers.length; j++) {
-        let value = currentline[j] ? currentline[j].replace(/"/g, '') : '';
+        let value = currentline[j] ? currentline[j].replace(/"/g, '').trim() : '';
         const header = headers[j];
 
         if (header === 'basePrice') {
-            obj[header] = parseFloat(value);
+            obj[header] = parseFloat(value) || 0;
         } else if (header === 'images') {
-            obj[header] = value.split(',').map(s => s.trim());
+            obj[header] = value ? value.split(',').map(s => s.trim()) : [];
         } else {
             obj[header] = value;
         }

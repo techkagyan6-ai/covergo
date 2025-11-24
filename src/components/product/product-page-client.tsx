@@ -27,7 +27,7 @@ export default function ProductPageClient({ product }: { product: Product }) {
   const hasVariants = product.variants && product.variants.length > 0;
   
   const variantOptions = hasVariants ? product.variants.map(v => v.type) : [];
-  const brandOptions = hasVariants ? product.variants.find(v => v.type === selectedVariant)?.brands || [] : [];
+  const brandOptions = hasVariants ? product.variants?.find(v => v.type === selectedVariant)?.brands || [] : [];
   const seriesOptions = hasVariants ? brandOptions.find(b => b.name === selectedBrand)?.series || [] : [];
   const modelOptions = hasVariants ? seriesOptions.find(s => s.name === selectedSeries)?.models || [] : [];
 
@@ -68,7 +68,7 @@ export default function ProductPageClient({ product }: { product: Product }) {
       if (currentSeries && !currentSeries.models.find(m => m.name === selectedModel)) {
           setSelectedModel(currentSeries.models[0]?.name);
       }
-  }, [selectedSeries, selectedModel, selectedBrand, selectedVariant, product.variants, hasVariants]);
+  }, [selectedSeries, selectedModel, selectedBrand, selectedVariant, product.variants, hasVariants, seriesOptions]);
 
 
   const handleAddToCart = () => {
