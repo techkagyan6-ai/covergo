@@ -65,8 +65,8 @@ service cloud.firestore {
      *   Enforces a global role (Admin) for all access to the collection.
      */
     match /products/{productId} {
-      allow get: if isAdmin();
-      allow list: if isAdmin();
+      allow get: if true;
+      allow list: if true;
       allow create: if isAdmin();
       allow update: if isAdmin() && resource != null;
       allow delete: if isAdmin() && resource != null;
