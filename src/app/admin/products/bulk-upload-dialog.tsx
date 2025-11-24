@@ -6,7 +6,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -187,16 +186,16 @@ export function BulkUploadDialog({ isOpen, onClose }: BulkUploadDialogProps) {
                 </p>
             </TabsContent>
           </Tabs>
+           <div className="flex justify-end gap-2 mt-4">
+                <Button variant="outline" onClick={resetState}>
+                    Cancel
+                </Button>
+                <Button onClick={handleUpload} disabled={isUploading || !file}>
+                    {isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
+                    Upload and Process
+                </Button>
+            </div>
         </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={resetState}>
-            Cancel
-          </Button>
-          <Button onClick={handleUpload} disabled={isUploading || !file}>
-            {isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
-            Upload and Process
-          </Button>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
