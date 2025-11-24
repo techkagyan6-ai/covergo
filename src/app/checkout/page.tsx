@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { useEffect } from "react";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -46,6 +47,12 @@ export default function CheckoutPage() {
     },
   });
 
+  useEffect(() => {
+    if (cartItems.length === 0) {
+      router.push('/cart');
+    }
+  }, [cartItems, router]);
+
   function onSubmit(values: z.infer<typeof formSchema>) {
     console.log(values);
     // Here you would typically process the payment and create an order
@@ -55,8 +62,7 @@ export default function CheckoutPage() {
   }
   
   if (cartItems.length === 0) {
-      router.push('/cart');
-      return null;
+      return null; // Render nothing while redirecting
   }
 
   return (
