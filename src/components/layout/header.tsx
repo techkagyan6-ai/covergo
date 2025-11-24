@@ -14,7 +14,6 @@ import { cn } from "@/lib/utils";
 const mainNav = [
     { title: "Home", href: "/" },
     { title: "All Products", href: "/products" },
-    { title: "Admin", href: "/admin/dashboard" },
 ];
 
 export default function Header() {
