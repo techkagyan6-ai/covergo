@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/context/cart-context";
 import { Icons } from "@/components/icons";
 import { useState } from "react";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 const mainNav = [
@@ -37,6 +37,7 @@ export default function Header() {
                 </Button>
             </SheetTrigger>
             <SheetContent side="left">
+                <SheetTitle className="sr-only">Menu</SheetTitle>
                 <div className="flex flex-col gap-6 p-6">
                     <Link href="/" className="flex items-center gap-2" onClick={() => setIsMobileMenuOpen(false)}>
                         <Icons.logo className="h-6 w-6 text-primary" />
