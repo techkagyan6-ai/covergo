@@ -40,6 +40,14 @@ export function initiateEmailSignIn(authInstance: Auth, email: string, password:
 export function initiateGoogleSignIn(authInstance: Auth): void {
   const provider = new GoogleAuthProvider();
   // CRITICAL: Call signInWithPopup directly. Do NOT use 'await signInWithPopup(...)'.
-  signInWithPopup(authInstance, provider);
+  signInWithPopup(authInstance, provider).catch(error => {
+    // This error is expected when the user closes the popup.
+    // We can safely ignore it to prevent unhandled promise rejection warnings.
+    if (error.code === 'auth/popup-closed-by-user') {
+      return;
+    }
+    // For other errors, we might want to log them.
+    console.error("Google sign-in error:", error);
+  });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
