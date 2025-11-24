@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import React from "react"
-import { Sheet, SheetContent, SheetTrigger } from "../ui/sheet"
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 
 const navItems = [
     { href: "/admin/dashboard", icon: Home, label: "Dashboard" },
