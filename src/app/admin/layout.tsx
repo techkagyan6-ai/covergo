@@ -27,19 +27,9 @@ const navItems = [
 
 function AdminAuthGuard({ children }: { children: ReactNode }) {
     const { user, isUserLoading } = useUser();
-    const firestore = useFirestore();
+    const adminEmail = "techkagyan6@gmail.com";
 
-    const adminRoleRef = useMemoFirebase(
-        () => (user ? doc(firestore, 'roles_admin', user.uid) : null),
-        [user, firestore]
-    );
-
-    const { data: adminRole, isLoading: isAdminRoleLoading } = useDoc(adminRoleRef);
-
-    const isLoading = isUserLoading || isAdminRoleLoading;
-    const isNotAdmin = !adminRole;
-
-    if (isLoading) {
+    if (isUserLoading) {
         return (
             <div className="flex h-full w-full items-center justify-center">
                 <p>Checking permissions...</p>
@@ -47,7 +37,7 @@ function AdminAuthGuard({ children }: { children: ReactNode }) {
         );
     }
     
-    if (isNotAdmin) {
+    if (!user || user.email !== adminEmail) {
         return (
             <Card className="m-auto max-w-md">
                 <CardHeader className="text-center">
@@ -56,9 +46,9 @@ function AdminAuthGuard({ children }: { children: ReactNode }) {
                     <CardDescription>You do not have permission to view this page.</CardDescription>
                 </CardHeader>
                 <CardContent className="text-center">
-                    <p className="text-muted-foreground">Please contact an administrator if you believe this is a mistake.</p>
+                    <p className="text-muted-foreground">Please sign in with the administrator account.</p>
                     <Button asChild className="mt-6">
-                        <Link href="/">Go to Homepage</Link>
+                        <Link href="/login">Go to Login Page</Link>
                     </Button>
                 </CardContent>
             </Card>
