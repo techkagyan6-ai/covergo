@@ -1,3 +1,5 @@
+import { collection, getDocs, doc, getDoc } from 'firebase/firestore';
+import { firestore } from './firebase-client'; // Assuming you have a client-side firebase initialization
 import type { Product, Review, Order } from "./types";
 
 const reviews: Review[] = [
@@ -8,7 +10,8 @@ const reviews: Review[] = [
     { id: '5', author: 'Eva G.', rating: 5, title: 'Worth every penny', text: 'Stunning clarity and the buttons are super clicky. The extra discount for UPI was a nice surprise!', date: '2023-10-05' },
 ];
 
-const products: Product[] = [
+// This is now just mock data, not used by the live queries.
+const productsMock: Product[] = [
   {
     id: "1",
     name: "Anti-Yellow Magsafe Clear Case",
@@ -90,14 +93,25 @@ const orders: Order[] = [
     }
 ];
 
-// Simulate API calls
-export const getProducts = async (): Promise<Product[]> => {
-  return new Promise(resolve => setTimeout(() => resolve(products), 500));
-};
+export async function getProducts(): Promise<Product[]> {
+    const productsCol = collection(firestore, 'products');
+    const productSnapshot = await getDocs(productsCol);
+    const productList = productSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
+    return productList;
+}
 
-export const getProductById = async (id: string): Promise<Product | undefined> => {
-  return new Promise(resolve => setTimeout(() => resolve(products.find(p => p.id === id)), 500));
-};
+export async function getProductById(id: string): Promise<Product | undefined> {
+    if (!id) return undefined;
+    const productRef = doc(firestore, 'products', id);
+    const productSnap = await getDoc(productRef);
+    if (productSnap.exists()) {
+        return { id: productSnap.id, ...productSnap.data() } as Product;
+    } else {
+        // Fallback to mock data if not found in Firestore for demonstration
+        console.warn(`Product with id ${id} not found in Firestore. Falling back to mock data.`);
+        return productsMock.find(p => p.id === id);
+    }
+}
 
 export const getOrders = async (): Promise<Order[]> => {
     return new Promise(resolve => setTimeout(() => resolve(orders), 500));

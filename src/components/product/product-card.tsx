@@ -5,14 +5,30 @@ import { Card, CardContent } from "@/components/ui/card";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import StarRating from "./star-rating";
 import { Badge } from "../ui/badge";
+import { Skeleton } from "../ui/skeleton";
 
 interface ProductCardProps {
-  product: Product;
+  product?: Product & { id: string };
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
-  const image = PlaceHolderImages.find(p => p.id === product.images[0]);
-  const averageRating = product.reviews.length > 0
+  if (!product) {
+    return (
+      <Card>
+        <CardContent className="p-0">
+          <Skeleton className="aspect-square w-full" />
+          <div className="p-4 space-y-2">
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-6 w-1/4" />
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const image = PlaceHolderImages.find(p => p.id === (product.images?.[0] || 'case-front'));
+  const averageRating = product.reviews?.length > 0
     ? product.reviews.reduce((acc, review) => acc + review.rating, 0) / product.reviews.length
     : 0;
 
@@ -35,7 +51,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             <h3 className="font-headline font-semibold text-lg truncate">{product.name}</h3>
             <div className="flex items-center gap-2">
                 <StarRating rating={averageRating} />
-                <span className="text-xs text-muted-foreground">({product.reviews.length})</span>
+                <span className="text-xs text-muted-foreground">({product.reviews?.length || 0})</span>
             </div>
             <p className="font-semibold text-primary">${product.basePrice.toFixed(2)}</p>
           </div>
