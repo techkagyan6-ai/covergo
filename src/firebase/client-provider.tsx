@@ -23,7 +23,9 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     }
   }, [isUserLoading, user, auth, hasMounted]);
 
-  if (!hasMounted || isUserLoading) {
+  // Prevent loading UI on initial client render to avoid hydration mismatch
+  if (!hasMounted || (hasMounted && isUserLoading)) {
+    if (!hasMounted) return null; // On server and first client render, render nothing to avoid mismatch
     return (
       <div className="flex h-screen w-screen items-center justify-center">
         <p>Loading...</p>
@@ -31,6 +33,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     );
   }
 
+  // Once mounted and user state is determined, render children
   return <>{children}</>;
 }
 
