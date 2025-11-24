@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-banner",
+      "description": "Abstract image of phone cases",
+      "imageUrl": "https://images.unsplash.com/photo-1601592690120-a7cefd9c477a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx0ZWNoJTIwcHJvZHVjdCUyMGxpZmVzdHlsZXxlbnwwfHx8fDE3NjM5NzgyNDh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "tech product lifestyle"
+    },
+    {
+      "id": "case-front",
+      "description": "Front view of clear phone case",
+      "imageUrl": "https://images.unsplash.com/photo-1623393835885-560a7c576aa2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cGhvbmUlMjBjYXNlfGVufDB8fHx8MTc2Mzg5ODg1NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "phone case"
+    },
+    {
+      "id": "case-back",
+      "description": "Back view of clear phone case",
+      "imageUrl": "https://images.unsplash.com/photo-1735297918074-706aff4de04d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwaG9uZSUyMGNhc2UlMjBiYWNrfGVufDB8fHx8MTc2Mzk3ODI0OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "phone case back"
+    },
+    {
+      "id": "case-angle",
+      "description": "Angled view of clear phone case",
+      "imageUrl": "https://images.unsplash.com/photo-1696531376599-74befc64e3fe?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwaG9uZSUyMGNhc2UlMjBhbmdsZXxlbnwwfHx8fDE3NjM5NzgyNDh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "phone case angle"
+    },
+    {
+      "id": "case-magsafe",
+      "description": "Clear phone case with magsafe ring",
+      "imageUrl": "https://images.unsplash.com/photo-1674901583166-fc8efef37a7b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtYWdzYWZlJTIwY2FzZXxlbnwwfHx8fDE3NjM5NzgyNDh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "magsafe case"
+    },
+    {
+      "id": "category-samsung",
+      "description": "Samsung phones",
+      "imageUrl": "https://images.unsplash.com/photo-1677319208058-72d37f06dd1a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxzYW1zdW5nJTIwcGhvbmV8ZW58MHx8fHwxNzYzOTc4MjQ4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "samsung phone"
+    },
+    {
+      "id": "category-iphone",
+      "description": "Apple iPhones",
+      "imageUrl": "https://images.unsplash.com/photo-1678685888221-cda773a3dcdb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhcHBsZSUyMGlwaG9uZXxlbnwwfHx8fDE3NjM5NzgyNDh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "apple iphone"
+    },
+    {
+      "id": "category-google",
+      "description": "Google Pixel phones",
+      "imageUrl": "https://images.unsplash.com/photo-1587840181242-bf05eb933bbc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxnb29nbGUlMjBwaXhlbHxlbnwwfHx8fDE3NjM4NjA4NTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "google pixel"
+    }
+  ]
 }
