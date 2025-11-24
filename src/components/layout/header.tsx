@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Menu, Search, ShoppingCart, User, X } from "lucide-react";
+import { Menu, Search, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -9,7 +9,6 @@ import { useCart } from "@/context/cart-context";
 import { Icons } from "@/components/icons";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { cn } from "@/lib/utils";
 
 const mainNav = [
     { title: "Home", href: "/" },
@@ -71,12 +70,6 @@ export default function Header() {
               <ShoppingCart className="h-5 w-5" />
               {itemCount > 0 && <Badge variant="destructive" className="absolute -right-2 -top-2 h-5 w-5 justify-center rounded-full p-0">{itemCount}</Badge>}
               <span className="sr-only">Cart</span>
-            </Link>
-          </Button>
-          <Button variant="ghost" size="icon" asChild>
-            <Link href="/admin/dashboard">
-              <User className="h-5 w-5" />
-              <span className="sr-only">Account</span>
             </Link>
           </Button>
         </div>
