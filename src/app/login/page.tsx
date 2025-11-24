@@ -1,11 +1,18 @@
 "use client";
 
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth, useUser } from "@/firebase";
-import { initiateGoogleSignIn } from "@/firebase/non-blocking-login";
-import { useRouter } from "next/navigation";
+import { initiateEmailSignIn, initiateEmailSignUp, initiateGoogleSignIn } from "@/firebase/non-blocking-login";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
 
 const GoogleIcon = () => (
     <svg className="mr-2 h-4 w-4" viewBox="0 0 48 48">
@@ -14,37 +21,144 @@ const GoogleIcon = () => (
         <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.222 0-9.641-3.219-11.303-7.536l-6.522 5.025C9.505 39.556 16.227 44 24 44z"></path>
         <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l6.19 5.238C42.021 35.848 44 30.138 44 24c0-1.341-.138-2.65-.389-3.917z"></path>
     </svg>
-)
+);
+
+const loginSchema = z.object({
+  email: z.string().email("Invalid email address."),
+  password: z.string().min(6, "Password must be at least 6 characters."),
+});
+
+const signupSchema = z.object({
+  email: z.string().email("Invalid email address."),
+  password: z.string().min(6, "Password must be at least 6 characters."),
+});
+
+
+function LoginForm() {
+    const auth = useAuth();
+    const form = useForm<z.infer<typeof loginSchema>>({
+        resolver: zodResolver(loginSchema),
+        defaultValues: { email: "", password: "" },
+    });
+
+    function onSubmit(values: z.infer<typeof loginSchema>) {
+        initiateEmailSignIn(auth, values.email, values.password);
+    }
+
+    return (
+        <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <FormField control={form.control} name="email" render={({ field }) => (
+                    <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={form.control} name="password" render={({ field }) => (
+                    <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <Button type="submit" className="w-full">Login</Button>
+            </form>
+        </Form>
+    );
+}
+
+function SignupForm() {
+    const auth = useAuth();
+    const form = useForm<z.infer<typeof signupSchema>>({
+        resolver: zodResolver(signupSchema),
+        defaultValues: { email: "", password: "" },
+    });
+
+    function onSubmit(values: z.infer<typeof signupSchema>) {
+        initiateEmailSignUp(auth, values.email, values.password);
+    }
+    
+    return (
+        <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <FormField control={form.control} name="email" render={({ field }) => (
+                    <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={form.control} name="password" render={({ field }) => (
+                    <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <Button type="submit" className="w-full">Create Account</Button>
+            </form>
+        </Form>
+    );
+}
+
 
 export default function LoginPage() {
     const auth = useAuth();
     const router = useRouter();
+    const searchParams = useSearchParams();
     const { user, isUserLoading } = useUser();
+    const redirectUrl = searchParams.get('redirect') || '/';
+    const initialTab = searchParams.get('tab') || 'login';
 
     useEffect(() => {
         if (!isUserLoading && user && !user.isAnonymous) {
-            router.push('/');
+            router.push(redirectUrl);
         }
-    }, [user, isUserLoading, router]);
+    }, [user, isUserLoading, router, redirectUrl]);
 
     const handleGoogleSignIn = () => {
         initiateGoogleSignIn(auth);
     }
     
     return (
-        <div className="flex items-center justify-center min-h-[calc(100vh-20rem)]">
-            <Card className="w-full max-w-sm">
-                <CardHeader className="text-center">
-                    <CardTitle>Welcome</CardTitle>
-                    <CardDescription>Sign in to your account to continue</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Button className="w-full" onClick={handleGoogleSignIn}>
-                        <GoogleIcon />
-                        Sign in with Google
-                    </Button>
-                </CardContent>
-            </Card>
+        <div className="flex items-center justify-center min-h-[calc(100vh-20rem)] py-12">
+            <Tabs defaultValue={initialTab} className="w-full max-w-md">
+                <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="login">Login</TabsTrigger>
+                    <TabsTrigger value="signup">Sign Up</TabsTrigger>
+                </TabsList>
+                <TabsContent value="login">
+                    <Card>
+                        <CardHeader className="text-center">
+                            <CardTitle>Welcome Back</CardTitle>
+                            <CardDescription>Sign in to your account to continue</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <LoginForm />
+                            <div className="relative">
+                                <div className="absolute inset-0 flex items-center">
+                                    <Separator />
+                                </div>
+                                <div className="relative flex justify-center text-xs uppercase">
+                                    <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+                                </div>
+                            </div>
+                            <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
+                                <GoogleIcon />
+                                Google
+                            </Button>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+                <TabsContent value="signup">
+                    <Card>
+                        <CardHeader className="text-center">
+                            <CardTitle>Create an Account</CardTitle>
+                            <CardDescription>Enter your email and password to get started</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <SignupForm />
+                            <div className="relative">
+                                <div className="absolute inset-0 flex items-center">
+                                    <Separator />
+                                </div>
+                                <div className="relative flex justify-center text-xs uppercase">
+                                    <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+                                </div>
+                            </div>
+                             <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
+                                <GoogleIcon />
+                                Google
+                            </Button>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+            </Tabs>
         </div>
     );
 }

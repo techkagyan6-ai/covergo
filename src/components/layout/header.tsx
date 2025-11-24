@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Menu, Search, ShoppingCart } from "lucide-react";
+import { Menu, Search, ShoppingCart, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -26,19 +26,24 @@ function UserNav() {
     if (isUserLoading) {
         return <div className="h-8 w-8 rounded-full bg-muted animate-pulse" />
     }
-
-    if (!user || user.isAnonymous) {
-        return (
-            <Button asChild variant="outline">
-                <Link href="/login">Login</Link>
-            </Button>
-        );
-    }
     
     const handleLogout = async () => {
         await signOut(auth);
     }
 
+    if (!user || user.isAnonymous) {
+        return (
+            <div className="flex items-center gap-2">
+                 <Button asChild variant="ghost" size="sm">
+                    <Link href="/login">Login</Link>
+                </Button>
+                <Button asChild size="sm">
+                    <Link href="/login?tab=signup">Sign Up</Link>
+                </Button>
+            </div>
+        );
+    }
+    
     return (
          <DropdownMenu>
             <DropdownMenuTrigger>

@@ -9,11 +9,11 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCart } from "@/context/cart-context";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Label } from "@/components/ui/label";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { useEffect } from "react";
+import { useUser } from "@/firebase";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -29,6 +29,7 @@ const formSchema = z.object({
 export default function CheckoutPage() {
   const { cartItems, cartTotal, clearCart } = useCart();
   const router = useRouter();
+  const { user, isUserLoading } = useUser();
 
   const upiDiscount = cartTotal * 0.10;
   const finalTotal = cartTotal - upiDiscount;
@@ -46,6 +47,12 @@ export default function CheckoutPage() {
       paymentMethod: "upi",
     },
   });
+  
+  useEffect(() => {
+    if (!isUserLoading && (!user || user.isAnonymous)) {
+      router.push('/login?redirect=/checkout');
+    }
+  }, [user, isUserLoading, router]);
 
   useEffect(() => {
     if (cartItems.length === 0) {
@@ -61,8 +68,12 @@ export default function CheckoutPage() {
     router.push(`/order-success?orderId=${orderId}`);
   }
   
-  if (cartItems.length === 0) {
-      return null; // Render nothing while redirecting
+  if (isUserLoading || !user || user.isAnonymous) {
+      return (
+        <div className="flex h-full w-full items-center justify-center">
+            <p>Loading...</p>
+        </div>
+      );
   }
 
   return (
