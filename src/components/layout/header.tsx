@@ -77,7 +77,7 @@ export default function Header() {
       <div className="container flex h-16 items-center">
         <Link href="/" className="mr-6 flex items-center gap-2">
           <Icons.logo className="h-6 w-6 text-primary" />
-          <span className="hidden font-bold sm:inline-block font-headline">RezoniClone</span>
+          <span className="hidden font-bold sm:inline-block font-headline">CoverGo</span>
         </Link>
         
         <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
@@ -92,7 +92,7 @@ export default function Header() {
                 <div className="flex flex-col gap-6 p-6">
                     <Link href="/" className="flex items-center gap-2" onClick={() => setIsMobileMenuOpen(false)}>
                         <Icons.logo className="h-6 w-6 text-primary" />
-                        <span className="font-bold font-headline">RezoniClone</span>
+                        <span className="font-bold font-headline">CoverGo</span>
                     </Link>
                     <nav className="flex flex-col gap-4 text-lg font-medium">
                         {mainNav.map(item => (

@@ -7,8 +7,8 @@ import { CartProvider } from '@/context/cart-context';
 import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
-  title: 'RezoniClone',
-  description: 'A clone of the Rezoni ecommerce store.',
+  title: 'CoverGo',
+  description: 'A modern store for phone accessories.',
 };
 
 export default function RootLayout({

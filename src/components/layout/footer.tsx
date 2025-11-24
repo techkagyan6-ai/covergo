@@ -9,7 +9,7 @@ export default function Footer() {
           <div className="flex flex-col gap-4">
             <Link href="/" className="flex items-center gap-2">
               <Icons.logo className="h-8 w-8 text-primary" />
-              <span className="text-xl font-bold font-headline text-foreground">RezoniClone</span>
+              <span className="text-xl font-bold font-headline text-foreground">CoverGo</span>
             </Link>
             <p className="text-sm">High-quality phone accessories for the modern world. Protection you can trust, style you'll love.</p>
           </div>
@@ -39,7 +39,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="mt-8 border-t pt-8 text-center text-sm">
-          <p>&copy; {new Date().getFullYear()} RezoniClone. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} CoverGo. All rights reserved.</p>
         </div>
       </div>
     </footer>
